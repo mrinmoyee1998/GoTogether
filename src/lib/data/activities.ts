@@ -56,6 +56,26 @@ export async function listUpcomingActivities(filters: DiscoverFilters = {}, limi
   return (data ?? []) as unknown as ActivityWithOrganiser[];
 }
 
+/**
+ * Categories and neighbourhoods that have at least one upcoming plan, so
+ * Discover only offers filters that lead somewhere.
+ */
+export async function getDiscoverFacets() {
+  const { supabase } = await getAuth();
+  const today = todayIST();
+  const { data } = await supabase
+    .from("activities")
+    .select("category, neighbourhood")
+    .eq("status", "active")
+    .or(`activity_date.gt.${today},and(activity_date.eq.${today},start_time.gt.${nowTimeIST()})`)
+    .limit(1000);
+  const rows = data ?? [];
+  return {
+    categories: [...new Set(rows.map((r) => r.category))],
+    areas: [...new Set(rows.map((r) => r.neighbourhood))],
+  };
+}
+
 export async function getActivity(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { supabase } = await getAuth();
