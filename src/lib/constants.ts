@@ -43,3 +43,19 @@ export const REPORT_REASONS = [
 ] as const;
 
 export const APP_TIMEZONE = "Asia/Kolkata";
+
+/**
+ * Shared demo login for reviewers and first-time visitors. Created (and reset
+ * nightly) by supabase/seed.sql. These are public on purpose: they are shown on
+ * the login page and in the pitch deck. Set DEMO_LOGIN=off to hide the demo
+ * buttons, e.g. after a real launch.
+ */
+export const DEMO_ACCOUNT = { email: "demo@gotogether.test", password: "TryGoTogether26" } as const;
+
+export function demoLoginEnabled() {
+  return process.env.DEMO_LOGIN !== "off";
+}
+
+export function isDemoEmail(email?: string | null) {
+  return email?.toLowerCase() === DEMO_ACCOUNT.email;
+}
