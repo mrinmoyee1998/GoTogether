@@ -16,7 +16,7 @@ const WHEN_OPTIONS = [
   { value: "week", label: "Next 7 days" },
 ];
 
-export function DiscoverFilters() {
+export function DiscoverFilters({ categories, areas }: { categories: string[]; areas: string[] }) {
   const router = useRouter();
   const params = useSearchParams();
   // Navigation target we're waiting on. The spinner shows until the URL
@@ -33,6 +33,9 @@ export function DiscoverFilters() {
     area: params.get("area") ?? "",
     when: params.get("when") ?? "",
   };
+  // Only offer filters that have plans behind them (plus whatever is selected now).
+  const shownCategories = CATEGORIES.filter((c) => categories.includes(c.value) || c.value === current.category);
+  const shownAreas = NEIGHBOURHOODS.filter((n) => areas.includes(n) || n === current.area);
   const isCustomDate = /^\d{4}-\d{2}-\d{2}$/.test(current.when);
   const hasFilters = Object.values(current).some(Boolean);
 
@@ -80,7 +83,7 @@ export function DiscoverFilters() {
             key={current.q}
             name="q"
             defaultValue={current.q}
-            placeholder="Search badminton, trek, pottery…"
+            placeholder="Search doubles, beginners, Khar…"
             className="pl-10 pr-24"
             aria-label="Search activities"
           />
@@ -90,7 +93,7 @@ export function DiscoverFilters() {
         </div>
         <NativeSelect aria-label="Filter by neighbourhood" value={current.area} onChange={(e) => navigate({ area: e.target.value })}>
           <option value="">All neighbourhoods</option>
-          {NEIGHBOURHOODS.map((n) => (
+          {shownAreas.map((n) => (
             <option key={n} value={n}>{n}</option>
           ))}
         </NativeSelect>
@@ -106,6 +109,7 @@ export function DiscoverFilters() {
         </NativeSelect>
         <Input
           type="date"
+          className="hidden md:block"
           aria-label="Pick a specific date"
           value={isCustomDate ? current.when : ""}
           min={new Date().toISOString().slice(0, 10)}
@@ -113,6 +117,7 @@ export function DiscoverFilters() {
         />
       </form>
 
+      {shownCategories.length > 1 && (
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
         <Link
           href={categoryHref("")}
@@ -124,7 +129,7 @@ export function DiscoverFilters() {
         >
           All
         </Link>
-        {CATEGORIES.map((c) => (
+        {shownCategories.map((c) => (
           <Link
             key={c.value}
             href={categoryHref(current.category === c.value ? "" : c.value)}
@@ -139,6 +144,7 @@ export function DiscoverFilters() {
           </Link>
         ))}
       </div>
+      )}
 
       {hasFilters && (
         <button
