@@ -4,6 +4,12 @@
 
 GoTogether is an activity-first social discovery app for young adults in Mumbai. People post plans (badminton, treks, pottery, board games, cafe hopping…), others **request to join**, and the **organiser approves** who comes. It is not a dating app and not an event-listing site. It's about finding people to *do things with*.
 
+**Live:** <https://go-together-tawny.vercel.app>
+
+**Demo login (no sign-up needed):** `demo@gotogether.test` / `TryGoTogether26`, or click **Try the demo** on the home page, Discover or the login page. The demo user already organises a plan with two join requests waiting for approval, has one pending request and one accepted plan. The demo data resets every night.
+
+**Launch focus:** badminton in Bandra, Khar and Santacruz. Discover only shows categories and neighbourhoods that have upcoming plans, so the app never looks empty. Other categories appear automatically as people post them.
+
 ## Features
 
 - **Auth:** email/password sign-up, login, logout and **forgot password** (reset by email) via Supabase Auth, with persistent sessions and protected routes (middleware).
@@ -124,14 +130,17 @@ npx supabase db push
 
 **Option B — Dashboard:** open **SQL Editor**, paste the full contents of `supabase/migrations/20261125000000_init.sql`, then run it. This creates the tables, RLS policies, functions and the `avatars` / `activity-covers` storage buckets.
 
-### 5. Seed demo activities
+### 5. Seed the demo login and plans
 
-In **SQL Editor**, paste and run `supabase/seed.sql`. This creates:
+In **SQL Editor**, paste and run all of `supabase/seed.sql`. This creates:
 
+- The **demo login** `demo@gotogether.test` / `TryGoTogether26` (profile done, one plan with 2 pending requests, 1 pending and 1 accepted request of its own).
 - 4 clearly labelled **sample host accounts**. They cannot log in, and their bios say they are sample accounts.
-- 10 upcoming Mumbai activities (badminton in Bandra, cycling in Powai, pottery in Andheri, board games in Lower Parel, a Marine Drive walk, a Kanheri Caves trek, cafe hopping, Juhu football, and more).
+- 8 upcoming badminton plans in Bandra, Khar and Santacruz across this weekend and next.
 
-Dates are relative to *today* in IST, with the weekend plans landing on the coming Saturday and Sunday. **Re-run the seed any time to move the dates forward.** Before a real launch, run `supabase/remove_demo_data.sql`.
+Everything lives in the function `public.refresh_demo_data()`. The script schedules it with **pg_cron** every night at 02:00 IST, which moves the dates forward and resets the demo user (password, profile, plans and requests). Real users and their requests are never touched. If pg_cron isn't available, re-run the file to refresh.
+
+To hide the demo buttons, set `DEMO_LOGIN=off` in Vercel. Before a real launch, run `supabase/remove_demo_data.sql`.
 
 ### 6. Configure Auth
 
