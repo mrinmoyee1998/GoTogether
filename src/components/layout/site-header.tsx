@@ -6,6 +6,7 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/avatar";
 import { DesktopNav, MobileBottomNav } from "./nav-links";
+import { isDemoEmail } from "@/lib/constants";
 
 async function getPendingForOrganiser(userId: string) {
   const { supabase } = await getAuth();
@@ -76,6 +77,11 @@ export async function SiteHeader() {
           </div>
         </div>
       </header>
+      {isDemoEmail(user?.email) && (
+        <div className="border-b border-border bg-accent px-4 py-2 text-center text-xs font-semibold text-primary sm:text-sm">
+          You&apos;re using the shared demo account. Try approving a request on your Dashboard. Data resets every night.
+        </div>
+      )}
       {user && <MobileBottomNav pendingCount={pending} />}
     </>
   );
