@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CalendarX2, Plus, PartyPopper } from "lucide-react";
-import { listUpcomingActivities, type DiscoverFilters as Filters } from "@/lib/data/activities";
+import { getDiscoverFacets, listUpcomingActivities, type DiscoverFilters as Filters } from "@/lib/data/activities";
+import { demoLoginEnabled } from "@/lib/constants";
+import { DemoLoginButton } from "@/components/demo-login";
 import { getAuth } from "@/lib/auth";
 import { ActivityCard } from "@/components/activity/activity-card";
 import { EmptyState } from "@/components/empty-state";
@@ -17,7 +19,7 @@ type SP = Promise<Filters & { welcome?: string }>;
 export default async function DiscoverPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const filters: Filters = { q: sp.q, category: sp.category, area: sp.area, when: sp.when };
-  const [{ user, profile }, activities] = await Promise.all([getAuth(), listUpcomingActivities(filters)]);
+  const [{ user, profile }, activities, facets] = await Promise.all([getAuth(), listUpcomingActivities(filters), getDiscoverFacets()]);
   const hasFilters = Object.values(filters).some(Boolean);
 
   return (
@@ -32,10 +34,20 @@ export default async function DiscoverPage({ searchParams }: { searchParams: SP 
         </div>
       )}
 
+      {!user && demoLoginEnabled() && (
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl bg-accent p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            <span className="font-bold">Want to try asking to join, or approving a request?</span>{" "}
+            Open any plan without an account, or use the demo login.
+          </p>
+          <DemoLoginButton size="sm" className="shrink-0" />
+        </div>
+      )}
+
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-3xl font-extrabold sm:text-4xl">Discover</h1>
-          <p className="mt-1 text-muted-foreground">Upcoming plans around Mumbai. Find one and ask to join.</p>
+          <p className="mt-1 text-muted-foreground">We&apos;re starting with badminton in Bandra, Khar and Santacruz. Find a game and ask to join.</p>
         </div>
         <Button asChild className="hidden sm:inline-flex">
           <Link href="/activities/new"><Plus /> Create activity</Link>
@@ -47,7 +59,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: SP 
       </Suspense>
       <div className="mt-6">
         <Suspense>
-          <DiscoverFilters />
+          <DiscoverFilters categories={facets.categories} areas={facets.areas} />
         </Suspense>
       </div>
 
