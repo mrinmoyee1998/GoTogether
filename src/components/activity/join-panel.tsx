@@ -12,6 +12,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { buttonVariants } from "@/components/ui/button";
+import { DemoLoginButton } from "@/components/demo-login";
 
 export type JoinState =
   | { kind: "guest" }
@@ -40,7 +41,9 @@ function StatusBox({ icon: Icon, tone, title, text, children }: { icon: typeof C
   );
 }
 
-export function JoinPanel({ activityId, title, state }: { activityId: string; title: string; state: JoinState }) {
+export function JoinPanel({
+  activityId, title, state, demoLogin = false,
+}: { activityId: string; title: string; state: JoinState; demoLogin?: boolean }) {
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
@@ -74,6 +77,9 @@ export function JoinPanel({ activityId, title, state }: { activityId: string; ti
           <Button asChild variant="outline" className="w-full">
             <Link href={`/signup?next=/activities/${activityId}`}>Create an account</Link>
           </Button>
+          {demoLogin && (
+            <DemoLoginButton next={`/activities/${activityId}`} variant="ghost" className="w-full" label="Or try it with the demo account" />
+          )}
         </StatusBox>
       );
     case "needs-profile":
