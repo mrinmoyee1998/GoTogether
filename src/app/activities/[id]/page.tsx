@@ -10,7 +10,7 @@ import { getAuth } from "@/lib/auth";
 import {
   getActivity, getConfirmedParticipants, getMyRequest, getOrganiserProfile, getRequestsForActivity,
 } from "@/lib/data/activities";
-import { getCategory } from "@/lib/constants";
+import { demoLoginEnabled, getCategory } from "@/lib/constants";
 import { formatLongDate, formatTime, isFutureIST } from "@/lib/dates";
 import { shortName } from "@/lib/utils";
 import { ActivityCover } from "@/components/activity/activity-cover";
@@ -195,7 +195,7 @@ export default async function ActivityPage({ params }: { params: Params }) {
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           <Card className="p-5">
             <SpotsMeter confirmed={activity.confirmed_count} max={activity.max_participants} className="mb-4" />
-            <JoinPanel activityId={activity.id} title={activity.title} state={state} />
+            <JoinPanel activityId={activity.id} title={activity.title} state={state} demoLogin={!user && demoLoginEnabled()} />
             {isOrganiser && (
               <div className="mt-4 space-y-3 border-t border-border pt-4">
                 {pendingRequests.length > 0 && (
