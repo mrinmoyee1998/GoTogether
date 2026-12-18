@@ -174,12 +174,12 @@ try {
   ok("Organiser declined User C → C sees 'Request declined'");
 
   // Extra: B requests a seeded activity then cancels from the dashboard
-  await B.page.goto(`${BASE}/activities/b0000001-0000-4000-8000-000000000004`);
+  await B.page.goto(`${BASE}/activities/c0000001-0000-4000-8000-000000000007`);
   await B.page.getByRole("button", { name: "Request to join" }).click();
   await B.page.getByRole("button", { name: "Send request" }).click();
   await B.page.getByText("Request pending").waitFor();
   await B.page.goto(`${BASE}/dashboard?tab=requests`);
-  const pendingRow = B.page.locator("li", { hasText: "Board Games Evening" });
+  const pendingRow = B.page.locator("li", { hasText: "Beginners' Badminton — Week 2" });
   await pendingRow.getByRole("button", { name: "Cancel request" }).click();
   await pendingRow.getByText("Cancelled").waitFor();
   ok("User B cancelled a pending request from the dashboard");
