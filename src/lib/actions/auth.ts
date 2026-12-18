@@ -7,6 +7,7 @@ import {
   loginSchema, signupSchema, forgotPasswordSchema, resetPasswordSchema, flattenErrors, type ActionResult,
 } from "@/lib/validation";
 import { safeNext } from "@/lib/utils";
+import { DEMO_ACCOUNT, demoLoginEnabled, isDemoEmail } from "@/lib/constants";
 import { siteUrl } from "./helpers";
 
 export async function signUp(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -72,6 +73,19 @@ export async function signIn(_prev: ActionResult | null, formData: FormData): Pr
   redirect(next);
 }
 
+/** One-click sign-in to the shared demo account, so nobody hits a login wall. */
+export async function signInAsDemo(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  if (!demoLoginEnabled()) return { ok: false, error: "The demo account is switched off." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email: DEMO_ACCOUNT.email, password: DEMO_ACCOUNT.password });
+  if (error) {
+    console.error("Demo sign-in failed:", error.message);
+    return { ok: false, error: "The demo account isn't available right now. Please create a free account instead." };
+  }
+  revalidatePath("/", "layout");
+  redirect(safeNext(formData.get("next")?.toString(), "/dashboard"));
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
@@ -116,6 +130,7 @@ export async function updatePassword(_prev: ActionResult | null, formData: FormD
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Your reset link has expired. Please request a new one." };
+  if (isDemoEmail(user.email)) return { ok: false, error: "The shared demo account's password can't be changed." };
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
